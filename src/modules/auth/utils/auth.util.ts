@@ -92,23 +92,21 @@ export class AuthUtil {
                 'auth.jwt.refreshToken.expirationTimeInSeconds'
             );
 
-        const jwtAccessTokenPrivateKeyBuffer = Buffer.from(
+        const jwtAccessTokenPrivateKeyPem = Buffer.from(
             this.configService.get<string>('auth.jwt.accessToken.privateKey'),
             'base64'
-        );
+        ).toString('utf8');
         this.jwtAccessTokenPrivateKey = createPrivateKey({
-            key: jwtAccessTokenPrivateKeyBuffer,
-            format: 'der',
-            type: 'pkcs8',
+            key: jwtAccessTokenPrivateKeyPem,
+            format: 'pem',
         }).export({ type: 'pkcs8', format: 'pem' }) as string;
-        const jwtAccessTokenPublicKeyBuffer = Buffer.from(
+        const jwtAccessTokenPublicKeyPem = Buffer.from(
             this.configService.get<string>('auth.jwt.accessToken.publicKey'),
             'base64'
-        );
+        ).toString('utf8');
         this.jwtAccessTokenPublicKey = createPublicKey({
-            key: jwtAccessTokenPublicKeyBuffer,
-            format: 'der',
-            type: 'spki',
+            key: jwtAccessTokenPublicKeyPem,
+            format: 'pem',
         }).export({
             type: 'spki',
             format: 'pem',
@@ -117,23 +115,21 @@ export class AuthUtil {
             'auth.jwt.accessToken.algorithm'
         );
 
-        const jwtRefreshTokenPrivateKeyBuffer = Buffer.from(
+        const jwtRefreshTokenPrivateKeyPem = Buffer.from(
             this.configService.get<string>('auth.jwt.refreshToken.privateKey'),
             'base64'
-        );
+        ).toString('utf8');
         this.jwtRefreshTokenPrivateKey = createPrivateKey({
-            key: jwtRefreshTokenPrivateKeyBuffer,
-            format: 'der',
-            type: 'pkcs8',
+            key: jwtRefreshTokenPrivateKeyPem,
+            format: 'pem',
         }).export({ type: 'pkcs8', format: 'pem' }) as string;
-        const jwtRefreshTokenPublicKeyBuffer = Buffer.from(
+        const jwtRefreshTokenPublicKeyPem = Buffer.from(
             this.configService.get<string>('auth.jwt.refreshToken.publicKey'),
             'base64'
-        );
+        ).toString('utf8');
         this.jwtRefreshTokenPublicKey = createPublicKey({
-            key: jwtRefreshTokenPublicKeyBuffer,
-            format: 'der',
-            type: 'spki',
+            key: jwtRefreshTokenPublicKeyPem,
+            format: 'pem',
         }).export({
             type: 'spki',
             format: 'pem',
@@ -476,7 +472,9 @@ export class AuthUtil {
      * @returns True if the password has expired (current date > expiration date), false otherwise
      */
     checkPasswordExpired(passwordExpired: Date): boolean {
-        if (!passwordExpired) { return false; }
+        if (!passwordExpired) {
+            return false;
+        }
         const today: Date = this.helperService.dateCreate();
         return today > passwordExpired;
     }
